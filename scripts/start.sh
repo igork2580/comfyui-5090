@@ -67,15 +67,25 @@ fi
 # RTX 5090 when a model tries to use it (no Python error, the process just dies).
 # On Blackwell, remove it so ComfyUI falls back to PyTorch attention. (On Ada /
 # Ampere — e.g. RTX 4090 — it works fine, so keep it there for the ~2x speedup.)
-CC_MAJOR=$(python -c "import torch; print(torch.cuda.get_device_capability(0)[0])" 2>/dev/null || echo 0)
+# One torch import for everything below (each import costs ~3-5 s at boot).
+read -r CC_MAJOR TORCH_VER TORCH_CUDA < <(python -c "import torch; print(torch.cuda.get_device_capability(0)[0] if torch.cuda.is_available() else 0, torch.__version__, torch.version.cuda)" 2>/dev/null || echo "0 ? ?")
 if [ "${CC_MAJOR:-0}" -ge 12 ]; then
-    echo "Blackwell GPU (sm_${CC_MAJOR}x) detected — removing sageattention (segfaults on Blackwell)"
-    pip uninstall -y sageattention >/dev/null 2>&1 || true
+    if [ -d /venv/lib/python3.13/site-packages/sageattention ]; then
+        echo "Blackwell GPU (sm_${CC_MAJOR}x) detected — removing sageattention (segfaults on Blackwell)"
+        pip uninstall -y sageattention >/dev/null 2>&1 || true
+    fi
+elif [ "${CC_MAJOR:-0}" -gt 0 ] && [ -z "${COMFY_EXTRA_ARGS+x}" ]; then
+    # Pre-Blackwell (e.g. RTX 4090): ComfyUI 0.21's dynamic VRAM OOM'd loading CLIP
+    # on a 4090. Use the estimate-based loader there unless COMFY_EXTRA_ARGS is set
+    # explicitly (set it to "" to opt back in to dynamic VRAM).
+    COMFY_EXTRA_ARGS="--disable-dynamic-vram"
 fi
+export COMFY_EXTRA_ARGS="${COMFY_EXTRA_ARGS:-}"
 
 echo "=== ComfyUI RTX 5090 Optimized ==="
-echo "PyTorch: $(python -c 'import torch; print(torch.__version__)')"
-echo "CUDA:    $(python -c 'import torch; print(torch.version.cuda)')"
+echo "PyTorch: ${TORCH_VER}"
+echo "CUDA:    ${TORCH_CUDA}"
+echo "Extra:   ${COMFY_EXTRA_ARGS:-<none>}"
 echo "Models:  /storage/models (persistent)"
 echo "Output:  /ComfyUI/output (ephemeral)"
 echo "==================================="

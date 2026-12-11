@@ -33,8 +33,10 @@ jobs:
         with:
           context: .
           push: true
+          # :latest only moves on main, so a branch build (workflow_dispatch) can be
+          # tested by its :<sha> tag without touching anything that pulls :latest.
           tags: |
-            ${{ env.DOCKER_IMAGE }}:latest
+            ${{ github.ref == 'refs/heads/main' && format('{0}:latest', env.DOCKER_IMAGE) || '' }}
             ${{ env.DOCKER_IMAGE }}:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

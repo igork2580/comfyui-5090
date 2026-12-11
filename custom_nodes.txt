@@ -1,67 +1,48 @@
-https://github.com/ltdrdata/ComfyUI-Inspire-Pack.git
-https://github.com/Fannovel16/comfyui_controlnet_aux.git
-https://github.com/Miosp/ComfyUI-FBCNN.git
-https://github.com/willmiao/ComfyUI-Lora-Manager.git
-https://github.com/melMass/comfy_mtb.git
-https://github.com/ltdrdata/was-node-suite-comfyui.git
-https://github.com/cubiq/ComfyUI_IPAdapter_plus.git
-https://github.com/KohakuBlueleaf/z-tipo-extension.git
-https://github.com/pamparamm/ComfyUI-ppm.git
-https://github.com/tori29umai0123/ComfyUI-FramePackWrapper_PlusOne.git
-https://github.com/kijai/ComfyUI-MelBandRoFormer.git
-https://github.com/BlueprintCoding/ComfyUI_AIDocsClinicalTools.git
-https://github.com/sipherxyz/comfyui-art-venture.git
-https://github.com/pharmapsychotic/comfy-cliption.git
-https://github.com/Koushakur/ComfyUI-DenoiseChooser.git
-https://github.com/Jonseed/ComfyUI-Detail-Daemon.git
-https://github.com/alt-key-project/comfyui-dream-project.git
-https://github.com/kijai/ComfyUI-Florence2.git
-https://github.com/licyk/ComfyUI-HakuImg.git
-https://github.com/EllangoK/ComfyUI-post-processing-nodes.git
-https://github.com/SeanScripts/ComfyUI-Unload-Model.git
-https://github.com/kijai/ComfyUI-VideoNoiseWarp.git
-https://github.com/TinyTerra/ComfyUI_tinyterraNodes.git
-https://github.com/Derfuu/Derfuu_ComfyUI_ModdedNodes.git
-https://github.com/calcuis/gguf.git
-https://github.com/Maxed-Out-99/ComfyUI-MaxedOut.git
-https://github.com/chengzeyi/Comfy-WaveSpeed.git
-https://github.com/wywywywy/ComfyUI-pause.git
-https://github.com/chflame163/ComfyUI_LayerStyle.git
-https://github.com/ManglerFTW/ComfyI2I.git
-https://github.com/evanspearman/ComfyMath.git
-https://github.com/Eagle-CN/ComfyUI-Addoor.git
-https://github.com/ShmuelRonen/ComfyUI-FramePackWrapper_Plus.git
-https://github.com/facok/ComfyUI-HunyuanVideoMultiLora.git
-https://github.com/spacepxl/ComfyUI-Image-Filters.git
-https://github.com/ShmuelRonen/ComfyUI-ImageMotionGuider.git
-https://github.com/K3NK3/ComfyUI-K3NKImageGrab.git
-https://github.com/DoctorDiffusion/ComfyUI-MediaMixer.git
-https://github.com/princepainter/ComfyUI-PainterI2V.git
-https://github.com/princepainter/ComfyUI-PainterLongVideo.git
-https://github.com/GACLove/ComfyUI-VFI.git
-https://github.com/ai-shizuka/ComfyUI-tbox.git
-https://github.com/11dogzi/Comfyui-ergouzi-Nodes.git
-https://github.com/ClownsharkBatwing/RES4LYF.git
-https://github.com/ashtar1984/comfyui-find-perfect-resolution.git
-https://github.com/Goshe-nite/comfyui-gps-supplements.git
-https://github.com/kijai/ComfyUI-HunyuanVideoWrapper.git
-https://github.com/vrgamegirl19/comfyui-vrgamedevgirl.git
-https://github.com/BadCafeCode/masquerade-nodes-comfyui.git
-https://github.com/wallish77/wlsh_nodes.git
-https://github.com/Lightricks/ComfyUI-LTXVideo.git
-https://github.com/Comfy-Org/Nvidia_RTX_Nodes_ComfyUI.git
-https://github.com/LAOGOU-666/Comfyui-Memory_Cleanup.git
-https://github.com/gseth/ControlAltAI-Nodes.git
-https://github.com/danTheMonk/comfyui-int-and-float.git
-https://github.com/kijai/ComfyUI-IC-Light.git
-https://github.com/liusida/ComfyUI-AutoCropFaces.git
-https://github.com/huanngzh/ComfyUI-MVAdapter.git
-https://github.com/lldacing/ComfyUI_BiRefNet_ll.git
-https://github.com/PowerHouseMan/ComfyUI-AdvancedLivePortrait.git
-https://github.com/r-vage/ComfyUI-RvTools_v2.git
-https://github.com/thalismind/ComfyUI-LoadImageWithFilename.git
-https://github.com/lrzjason/Comfyui-QwenEditUtils.git
-https://github.com/chflame163/ComfyUI_LayerStyle_Advance.git
-https://github.com/zhangp365/ComfyUI-utils-nodes.git
-https://github.com/muyexiuluo/ComfyUI_Muye.git
-https://github.com/judian17/ComfyUI-SDPose-OOD.git
+# Custom nodes baked into the image, one per line:  <dir> <git url> <commit>
+#
+# Every pack is pinned, so a rebuild is reproducible and an update is a
+# deliberate edit here (check upstream with gen-studio's
+# docs/comfyui-trim/scripts/pack_upstream.sh). Packs the sombi base image
+# already ships are moved to the pinned commit; the rest are cloned.
+#
+# Kept (2026-12-11, gen-studio docs/comfyui-update-options.md, option 2):
+#   - every pack a live gen-studio workflow uses
+#   - every pack the saved pod workflows still need, except retired LTX / WAN ones
+#   - ComfyUI-Manager (in-UI installs)
+ComfyI2I https://github.com/ManglerFTW/ComfyI2I.git 2bd011b043f87023a2d86a82cd23d594a9793e10
+ComfyLiterals https://github.com/M1kep/ComfyLiterals.git bdddb08ca82d90d75d97b1d437a652e0284a32ac
+ComfyUI-AdvancedLivePortrait https://github.com/PowerHouseMan/ComfyUI-AdvancedLivePortrait.git 3bba732915e22f18af0d221b9c5c282990181f1b
+ComfyUI_Comfyroll_CustomNodes https://github.com/Suzie1/ComfyUI_Comfyroll_CustomNodes.git d78b780ae43fcf8c6b7c6505e6ffb4584281ceca
+comfyui_controlnet_aux https://github.com/Fannovel16/comfyui_controlnet_aux.git c2655d2970d810d8a3d71deed204cdf416b66132
+ComfyUI-Crystools https://github.com/crystian/ComfyUI-Crystools.git 2f18256c5b5063937106f29a8e0a7db3ae3869b7
+ComfyUI-Custom-Scripts https://github.com/pythongosssss/ComfyUI-Custom-Scripts.git 609f3afaa74b2f88ef9ce8d939626065e3247469
+ComfyUI-Easy-Use https://github.com/yolain/ComfyUI-Easy-Use.git f141539dfea4e69ac742967d5380cf97d60c007d
+ComfyUI_essentials https://github.com/cubiq/ComfyUI_essentials.git 9d9f4bedfc9f0321c19faf71855e228c93bd0dc9
+ComfyUI-FBCNN https://github.com/Miosp/ComfyUI-FBCNN.git c737c933f88a62eb7dc6fbb4f97d5aa4ab1c8bb4
+ComfyUI-Florence2 https://github.com/kijai/ComfyUI-Florence2.git 9ece3de914214c5f581d725167bc9d0eeb0d1120
+ComfyUI-HakuImg https://github.com/licyk/ComfyUI-HakuImg.git 4f319e6dcfedb403738462ff56cf8c3ea9239e74
+ComfyUI-Image-Saver https://github.com/alexopus/ComfyUI-Image-Saver.git 8d54809d37aa0eca308b763eebb57cb52c04461f
+ComfyUI-Impact-Pack https://github.com/ltdrdata/ComfyUI-Impact-Pack.git 246e15185ae0eb1abb2828f2095f64348da0fa1e
+ComfyUI-Impact-Subpack https://github.com/ltdrdata/ComfyUI-Impact-Subpack.git b4bf952cde06df01eb3deff27d6dc6a9fc9d464a
+ComfyUI_IPAdapter_plus https://github.com/cubiq/ComfyUI_IPAdapter_plus.git a0f451a5113cf9becb0847b92884cb10cbdec0ef
+ComfyUI_JPS-Nodes https://github.com/JPS-GER/ComfyUI_JPS-Nodes.git 0e2a9aca02b17dde91577bfe4b65861df622dcaf
+ComfyUI-KJNodes https://github.com/kijai/ComfyUI-KJNodes.git 2a64f592a9b27166642527dd42f759bc73431286
+ComfyUI_LayerStyle_Advance https://github.com/chflame163/ComfyUI_LayerStyle_Advance.git ffc35d0ff3121dc59493ab4206e07c4cdc39af4b
+ComfyUI_LayerStyle https://github.com/chflame163/ComfyUI_LayerStyle.git 653b30c06af3804e30010560d67bf78deadf4786
+ComfyUI-LoadImageWithFilename https://github.com/thalismind/ComfyUI-LoadImageWithFilename.git f6321875b3e8c5c200f558a76f6c49bbd0038387
+ComfyUI-Lora-Manager https://github.com/willmiao/ComfyUI-Lora-Manager.git b96f131153fdf03e84c2645b2e24cf540661c279
+ComfyUI-Manager https://github.com/Comfy-Org/ComfyUI-Manager.git aa591a3fdee4c53024d11b69b117bb6e456ea933
+ComfyUI_Muye https://github.com/muyexiuluo/ComfyUI-Muye-nodes.git d1b252d53c94470a5a024d70088016fe27dc2ebd
+ComfyUI-mxToolkit https://github.com/Smirnov75/ComfyUI-mxToolkit.git 7f7a0e584f12078a1c589645d866ae96bad0cc35
+ComfyUI-ppm https://github.com/pamparamm/ComfyUI-ppm.git b273ad410a8f259f2b316d2a021303fc013f8b79
+Comfyui-QwenEditUtils https://github.com/lrzjason/Comfyui-QwenEditUtils.git cdd4d028c6491d27a40092d7795158668cec9189
+ComfyUI-RvTools_v2 https://github.com/r-vage/ComfyUI-RvTools_v2.git d3f7e8beb477dff6c0fac44b298ab74ac433d93e
+ComfyUI-See-through https://github.com/jtydhr88/ComfyUI-See-through.git 98d754bf04f668647919ab750eccb0e0640faa81
+ComfyUI_UltimateSDUpscale https://github.com/ssitu/ComfyUI_UltimateSDUpscale.git a5547db9e1d07d3318bb21e9e9c474f4c1e9c8df
+ComfyUI-utils-nodes https://github.com/zhangp365/ComfyUI-utils-nodes.git c81ccb9b47a51b0e6b5087ab52581ed0cf3bac4e
+comfyui-various https://github.com/jamesWalker55/comfyui-various.git ddf36c68c5fd6715b35b5c8c9b63e2eef8043bad
+ComfyUI-VideoHelperSuite https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git 775ae691ecbab6a6d09a2c186f95d130cf8a10d3
+masquerade-nodes-comfyui https://github.com/BadCafeCode/masquerade-nodes-comfyui.git 432cb4d146a391b387a0cd25ace824328b5b61cf
+rgthree-comfy https://github.com/rgthree/rgthree-comfy.git bc48c6aaeca87bedbc14245d89f9bc6be37a630e
+was-node-suite-comfyui https://github.com/ltdrdata/was-node-suite-comfyui.git 44de705818d4663fefefde57ffe0ea5a9ea39df4
+z-tipo-extension https://github.com/KohakuBlueleaf/z-tipo-extension.git 549a43365a1fb5e1c545f8a253562627f782caaa

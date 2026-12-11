@@ -1,9 +1,10 @@
 # ============================================================
-# ComfyUI RTX 5090 (Blackwell) — Pre-built Base Image
+# ComfyUI RTX 5090 (Blackwell) — gen-studio render image
 # ============================================================
 # Based on somb1's tested image with CUDA 12.8, Python 3.13,
-# PyTorch 2.8.0 stable, ComfyUI, Manager, and 23 custom nodes.
-# We layer Igor's extra nodes + SimplePod config on top.
+# PyTorch 2.8.0 stable, ComfyUI and Manager. We pin ComfyUI and
+# every custom node, drop what gen-studio doesn't use, and add the
+# SimplePod config on top.
 #
 # Stack: CUDA 12.8 | Python 3.13 | PyTorch 2.8.0 stable
 # ============================================================
@@ -20,57 +21,61 @@ RUN ln -sf /venv/bin/python /usr/local/bin/python && \
     ln -sf /venv/bin/pip /usr/local/bin/pip
 
 # ── Update ComfyUI to a pinned release ──────────────────────
-# Base image ships an older ComfyUI commit (~0.18.1). v0.21.0 is the first
-# tagged release with native SAM3 support (SAM3_Detect), required by the Qwen
-# "SwapAnything" workflow. Pin to a tag for reproducibility. The torchaudio /
-# protobuf / transformers re-assertions below run after this, so its
-# requirements.txt churn (frontend-package, comfy-aimdo, …) can't disturb the
-# pinned CUDA stack.
+# v0.48.0 (2026-12-09). Brings comfy-aimdo 0.6.2 (dynamic VRAM). Still runs on
+# torch 2.8; the torchaudio / protobuf / transformers re-assertions below run
+# after this, so its requirements.txt churn can't disturb the pinned CUDA stack.
 RUN cd /ComfyUI && \
     git fetch --tags --quiet origin && \
-    git checkout -f v0.21.0 && \
+    git checkout -f v0.48.0 && \
     pip install --no-cache-dir -r requirements.txt
 
 # ── SageAttention (CUDA backend, ~2x faster than SDPA) ──────
+# start.sh removes it again on Blackwell, where it segfaults.
 RUN pip install --no-cache-dir sageattention || true
 
-# ── Extra custom nodes (ones NOT in base image) ─────────────
+# ── Drop base-image nodes gen-studio doesn't use ─────────────
+# Retired WAN / video packs, unused ones, and ComfyUI-MultiGPU (archived
+# upstream, patches core sampling at import). See gen-studio
+# docs/comfyui-update-options.md.
+RUN cd /ComfyUI/custom_nodes && rm -rf \
+        ComfyUI-Frame-Interpolation ComfyUI-GGUF ComfyUI-MultiGPU \
+        ComfyUI-WanVideoWrapper ComfyUI-wanBlockswap ComfyUI_TensorRT \
+        cg-use-everywhere comfy-ex-tagcomplete comfyui-prompt-reader-node \
+        efficiency-nodes-comfyui
+
+# ── Custom nodes at pinned commits ───────────────────────────
+# custom_nodes.txt: "<dir> <git url> <commit>". Packs the base image already
+# has are moved to the pin; the rest are cloned. The build fails if a pin
+# can't be reached.
 COPY custom_nodes.txt /tmp/custom_nodes.txt
 WORKDIR /ComfyUI/custom_nodes
-RUN xargs -n 1 git clone --recursive < /tmp/custom_nodes.txt && \
-    rm /tmp/custom_nodes.txt
-
-# ── Pinned-commit custom nodes (not available on CNR) ────────
-RUN git clone https://github.com/M1kep/ComfyLiterals.git && \
-        cd ComfyLiterals && git checkout bdddb08 && cd .. && \
-    git clone https://github.com/kijai/ComfyUI-MMAudio.git && \
-        cd ComfyUI-MMAudio && git checkout 8eaeb72 && cd .. && \
-    git clone https://github.com/Suzie1/ComfyUI_Comfyroll_CustomNodes.git && \
-        cd ComfyUI_Comfyroll_CustomNodes && git checkout d78b780 && cd .. && \
-    git clone https://github.com/giriss/comfy-image-saver.git && \
-        cd comfy-image-saver && git checkout 65e6903 && cd .. && \
-    git clone https://github.com/jamesWalker55/comfyui-various.git && \
-        cd comfyui-various && git checkout 5bd85aa && cd .. && \
-    git clone https://github.com/jtydhr88/ComfyUI-See-through.git && \
-        cd ComfyUI-See-through && git checkout 57bf9ed && cd ..
-
-# ── Install deps for extra nodes only ────────────────────────
-RUN for req in /ComfyUI/custom_nodes/*/requirements.txt; do \
-        pip install --no-cache-dir -r "$req" || true; \
-    done
-RUN for d in /ComfyUI/custom_nodes/*/; do \
-        [ -f "$d/install.py" ] && cd "$d" && python install.py || true; \
+RUN grep -v '^\s*\(#\|$\)' /tmp/custom_nodes.txt | while read -r dir url sha; do \
+        if [ ! -d "$dir/.git" ]; then rm -rf "$dir" && git clone --quiet "$url" "$dir" || exit 1; fi; \
+        git -C "$dir" fetch --quiet origin "$sha" && \
+        git -C "$dir" checkout --quiet -f "$sha" && \
+        git -C "$dir" submodule update --quiet --init --recursive || { echo "FAIL: cannot pin $dir @ $sha"; exit 1; }; \
+        echo "pinned $dir @ ${sha:0:7}"; \
     done
 
-# ── Fix protobuf + transformers for MVAdapter ────────────────
-# MVAdapter pins transformers==4.46.3 which is too old for diffusers 0.38+
-# (diffusers needs Dinov2WithRegistersConfig, added in transformers 4.48).
-# protobuf needs to be >=6.31.1 for transformers/tensorflow gencode compat.
-RUN pip install --no-cache-dir "protobuf>=6.31.1" "transformers>=4.48"
+# ── Install deps for the pinned nodes ────────────────────────
+# A failing requirements file doesn't stop the build (some packs pin versions
+# that conflict), but every failure is printed so it shows in the build log.
+RUN grep -v '^\s*\(#\|$\)' /tmp/custom_nodes.txt | while read -r dir url sha; do \
+        if [ -f "$dir/requirements.txt" ]; then \
+            pip install --no-cache-dir -r "$dir/requirements.txt" >/tmp/pip.log 2>&1 \
+                || { echo "WARNING: requirements failed for $dir"; tail -5 /tmp/pip.log; }; \
+        fi; \
+    done
+RUN grep -v '^\s*\(#\|$\)' /tmp/custom_nodes.txt | while read -r dir url sha; do \
+        if [ -f "$dir/install.py" ]; then \
+            (cd "$dir" && python install.py) || echo "WARNING: install.py failed for $dir"; \
+        fi; \
+    done
 
-# ── Patch VHS helpDOM bug (crashes workflow loading) ─────────
-RUN sed -i 's/helpDOM.addHelp(this, nodeType, description)/if (helpDOM \&\& helpDOM.addHelp) { helpDOM.addHelp(this, nodeType, description) }/' \
-    /ComfyUI/custom_nodes/ComfyUI-VideoHelperSuite/web/js/VHS.core.js || true
+# ── Fix protobuf + transformers ──────────────────────────────
+# protobuf needs to be >=6.31.1 for transformers/tensorflow gencode compat;
+# ComfyUI needs transformers >= 4.50.3.
+RUN pip install --no-cache-dir "protobuf>=6.31.1" "transformers>=4.50.3"
 
 # ── Patch ComfyUI utils.py TypeError on FileNotFoundError ────
 # e.args[0] can be an int (errno), not a string. Cast to str.
@@ -92,17 +97,17 @@ RUN python /tmp/patch_layerstyle_birefnet.py && rm /tmp/patch_layerstyle_birefne
 
 # ── Fix torchaudio version to match PyTorch ────────────────
 # Base image ships torchaudio 2.11 which has ABI mismatch with torch 2.8.
-# This breaks all audio nodes (LTXVAudioVAE*, AudioAdjustVolume, etc.)
 RUN pip install --no-cache-dir torchaudio==2.8.0+cu128 --index-url https://download.pytorch.org/whl/cu128
 
 # ── Verify PyTorch wasn't downgraded by deps ─────────────────
 RUN python -c "import torch; v=torch.version.cuda; assert v.startswith('12.8'), f'CUDA {v}, expected 12.8'"
 
-# ── Verify custom node count ────────────────────────────────
-RUN node_count=$(find /ComfyUI/custom_nodes -maxdepth 1 -type d | wc -l) && \
-    echo "Custom nodes installed: $((node_count - 1))" && \
-    [ "$node_count" -gt 70 ] || \
-    (echo "FAIL: Only $((node_count - 1)) nodes installed, expected 70+" && exit 1)
+# ── Verify every pinned node is present at its pin ──────────
+RUN grep -v '^\s*\(#\|$\)' /tmp/custom_nodes.txt | while read -r dir url sha; do \
+        [ "$(git -C "$dir" rev-parse HEAD)" = "$sha" ] || { echo "FAIL: $dir not at $sha"; exit 1; }; \
+    done && \
+    echo "Custom nodes installed: $(find /ComfyUI/custom_nodes -mindepth 1 -maxdepth 1 -type d ! -name __pycache__ | wc -l)" && \
+    rm /tmp/custom_nodes.txt
 
 # ── Model paths → persistent volume ─────────────────────────
 COPY extra_model_paths.yaml /ComfyUI/extra_model_paths.yaml

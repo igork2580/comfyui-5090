@@ -15,7 +15,7 @@ Production-ready ComfyUI image optimized for RTX 5090, built on somb1's pre-test
 
 ## What's included
 
-- **78 custom nodes** (23 from base + 50 git-cloned + 5 pinned), all deps baked in. See **[CUSTOM_NODES.md](CUSTOM_NODES.md)** for the full list with GitHub links and descriptions.
+- **37 custom nodes**, each pinned to a commit in `custom_nodes.txt`, all deps baked in. See **[CUSTOM_NODES.md](CUSTOM_NODES.md)** for the full list with GitHub links and descriptions.
 - SageAttention 2.x for accelerated attention
 - SSH + Supervisor for cloud pod management
 
@@ -27,7 +27,7 @@ The image separates **code** (baked into Docker, immutable) from **data** (on a 
 Docker Image (immutable):                   Persistent Volume (/storage):
 ├── /ComfyUI/                                ├── models/
 │   ├── main.py                              │   ├── checkpoints/
-│   ├── custom_nodes/ (78 nodes + deps)      │   ├── loras/
+│   ├── custom_nodes/ (37 nodes + deps)      │   ├── loras/
 │   ├── extra_model_paths.yaml ─────────────►│   ├── vae/
 │   └── ...                                  │   ├── controlnet/
 ├── /app/ComfyUI → /ComfyUI (symlink)       │   ├── clip/
@@ -223,23 +223,20 @@ The image uses PyTorch's built-in SDPA as default, with SageAttention available 
 
 ## Build notes
 
-The Dockerfile uses `sombi/comfyui:base-torch2.8.0-cu128` as the base. This is a pre-built image with CUDA 12.8, Python 3.13, PyTorch 2.8.0 stable, ComfyUI, Manager, and 23 common custom nodes already installed and tested. We layer only Igor's extra 55 nodes + SimplePod config on top.
+The Dockerfile uses `sombi/comfyui:base-torch2.8.0-cu128` as the base. This is a pre-built image with CUDA 12.8, Python 3.13, PyTorch 2.8.0 stable, ComfyUI, Manager and ~30 common custom nodes. We move ComfyUI to a pinned release (v0.48.0), remove the base nodes gen-studio doesn't use, pin every kept node to a commit, and add the SimplePod config.
 
 A symlink `/app/ComfyUI → /ComfyUI` ensures gen-studio compatibility without code changes.
 
 ## Updating custom nodes
 
-**Update a git-cloned node:** Change its commit hash in the Dockerfile and rebuild.
+Every node is a line in `custom_nodes.txt`: `<dir> <git url> <commit>`. To update
+one, change its commit; to add one, add a line; to remove one, delete its line
+(and, for a node the base image ships, add it to the `rm -rf` list in the
+Dockerfile). The build fails if a pinned commit can't be fetched.
 
-**Add a new CNR node:** Add it to the `comfy node install` list in the Dockerfile.
-
-**Add a new git node:**
-```dockerfile
-RUN git clone https://github.com/author/ComfyUI-NewNode.git && \
-    cd ComfyUI-NewNode && git checkout <commit_hash> && cd ..
-```
-
-Push to trigger a rebuild via GitHub Actions.
+Push to `main` to rebuild `:latest` and `:<sha>`. A branch can be built with the
+workflow's manual trigger; that produces only `:<sha>`, so it can be tested
+without moving `:latest`.
 
 ## Building locally
 
