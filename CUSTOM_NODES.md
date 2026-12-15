@@ -1,6 +1,6 @@
 # Custom Nodes Reference
 
-37 custom nodes, every one pinned to a commit in [`custom_nodes.txt`](custom_nodes.txt).
+38 custom nodes, every one pinned to a commit in [`custom_nodes.txt`](custom_nodes.txt).
 Trimmed from 98 on 2026-12-11 (gen-studio `docs/comfyui-update-options.md`, option 2): kept are the packs a
 live gen-studio workflow uses, the packs the saved pod workflows still need (retired LTX / WAN ones excluded),
 and ComfyUI-Manager.
@@ -43,6 +43,7 @@ gen-studio's `docs/comfyui-trim/scripts/pack_upstream.sh`.
 | [ComfyUI_LayerStyle_Advance](https://github.com/chflame163/ComfyUI_LayerStyle_Advance) | `ffc35d0` | pod: qwenedit2511_character_replacement |
 | [ComfyUI_Muye](https://github.com/muyexiuluo/ComfyUI-Muye-nodes) | `d1b252d` | pod: qwenedit2511_character_replacement |
 | [ComfyUI_UltimateSDUpscale](https://github.com/ssitu/ComfyUI_UltimateSDUpscale) | `a5547db` | pod: Advanced_V33; pod: BasicT2I_V27; pod: Detailer_V27 (+11 more) |
+| [LanPaint](https://github.com/scraed/LanPaint) | `2d7912f` | gen-studio: Wardrobe dress methods inpaint / loose (LanPaint_KSampler) |
 | [masquerade-nodes-comfyui](https://github.com/BadCafeCode/masquerade-nodes-comfyui) | `432cb4d` | pod: PotatCats-inpaint-V2.15-maskopacity; pod: Qwen_SwapAnything_Native_Sam31 |
 | [rgthree-comfy](https://github.com/rgthree/rgthree-comfy) | `bc48c6a` | gen-studio: character_workflow; gen-studio: qwen_image_edit_inpaint_workflow; gen-studio: qwen_image_edit_nsfw_inpaint_workflow; gen-studio: qwen_image_edit_nsfw_workflow; pod: Advanced_V33; pod: BasicT2I_V27; pod: Detailer_V27 (+21 more) |
 | [was-node-suite-comfyui](https://github.com/ltdrdata/was-node-suite-comfyui) | `44de705` | pod: PotatCats-inpaint-V2.15-maskopacity |
